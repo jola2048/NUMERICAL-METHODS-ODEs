@@ -1,0 +1,178 @@
+---
+title: "MNRRZ3"
+author: "Jolanta Sułkowska"
+date: "2026-05-10"
+output: html_document
+---
+# zadanie 2.1. 
+
+## Wyznaczenie (graficzne) obszaru absolutnej stabilności dla schematu Eulera otwartego i zamkniętego.
+
+
+```{r}
+library(ggplot2)
+
+t0 <- -4
+T <- 4
+n <- 400
+x <- seq(t0, T, length.out = n+1)
+y <- seq(t0, T, length.out = n+1)
+siatka1 <- expand.grid( x=x, y=y)
+siatka1$z <- siatka1$x + siatka1$y * 1i
+
+```
+
+## Schemat Eulera otwarty
+
+```{r}
+R_otwarty <- function(z) { 1 + z}
+siatka1$test_otwarty = abs(R_otwarty(siatka1$z)) < 1
+
+ggplot(siatka1) + 
+  geom_raster(aes(x=x, y=y, fill=test_otwarty)) + # raster ploting wykres
+  scale_fill_manual(values = c("white", "darkgreen"), name = "stabilny?") +
+  geom_vline(xintercept = 0, color="grey") + 
+  geom_hline(yintercept = 0, color="grey") + 
+  ggtitle("Obszar stabilności: Euler Otwarty") +
+  theme_minimal() +coord_fixed()
+```
+
+
+## Schemat Eulera zamknięty
+
+```{r}
+R_zamkniety <- function(z) { 1 / (1 - z) }
+siatka1$test_zamkniety = abs(R_zamkniety(siatka1$z)) < 1
+
+ggplot(siatka1) + 
+  geom_raster(aes(x=x, y=y, fill=test_zamkniety)) +
+  scale_fill_manual(values = c("white", "purple"), name ="stabilny?") +
+  geom_vline(xintercept = 0, color="grey") +
+  geom_hline(yintercept = 0, color="grey") +
+  ggtitle("Obszar stabilności: Euler Zamknięty") +
+  theme_minimal() + coord_fixed()
+```
+
+# zadanie 2.2.
+
+## przyjmijmy lambda = -2 
+
+```{r}
+lambda <- -2
+t0 <- 0
+T <- 2
+x0 <- 1
+x_exact <- function(t) cos(t)
+# kroki h przykładowe
+h_vec <- c(0.1, 0.05, 0.025, 0.01, 0.005, 0.001)
+
+tabela <- data.frame()
+
+for (h in h_vec) {
+  n <- round((T - t0) / h)
+  t_vec <- seq(t0, T, by = h)
+  
+  x_otw <- numeric(n + 1)
+  x_zam <- numeric(n + 1)
+  x_otw[1] <- x0
+  x_zam[1] <- x0
+  
+  for (k in 1:n) {
+    # Euler otwarty
+    f_k <- lambda * (x_otw[k] - cos(t_vec[k])) - sin(t_vec[k])
+    x_otw[k+1] <- x_otw[k] + h * f_k
+    # Euler zamkn, wzór wyliczony
+    x_zam[k+1] <- ( x_zam[k] - h * lambda * cos(t_vec[k+1]) - h * sin(t_vec[k+1]) ) / (1 - h * lambda)
+  }
+
+  err_otw <- max(abs(x_otw - x_exact(t_vec))) # miara błędu dowolna, więc przjmijmy maks błąd bezwględny
+  err_zam <- max(abs(x_zam - x_exact(t_vec)))
+  
+  tabela <- rbind(tabela, data.frame(h = h, 
+                                     N = n,
+                                     err_Euler_otwarty = err_otw, 
+                                     err_Euler_zamkniety = err_zam))
+}
+
+print(tabela)
+```
+
+## lambda = -2000
+
+```{r}
+
+lambda <- -2000
+t0 <- 0
+T <- 2
+x0 <- 1
+x_exact <- function(t) cos(t)
+h_vec <- c(0.1, 0.05, 0.025, 0.01, 0.005, 0.001)
+tabela <- data.frame()
+
+for (h in h_vec) {
+  n <- round((T - t0) / h)
+  t_vec <- seq(t0, T, by = h)
+  
+  x_otw <- numeric(n + 1)
+  x_zam <- numeric(n + 1)
+  x_otw[1] <- x0
+  x_zam[1] <- x0
+  
+  for (k in 1:n) {
+    # Euler otwarty
+    f_k <- lambda * (x_otw[k] - cos(t_vec[k])) - sin(t_vec[k])
+    x_otw[k+1] <- x_otw[k] + h * f_k
+    # Euler zamkn, wzór
+    x_zam[k+1] <- ( x_zam[k] - h * lambda * cos(t_vec[k+1]) - h * sin(t_vec[k+1]) ) / (1 - h * lambda)
+  }
+  
+  err_otw <- max(abs(x_otw - x_exact(t_vec)))
+  err_zam <- max(abs(x_zam - x_exact(t_vec)))
+  tabela <- rbind(tabela, data.frame(h = h, 
+                                     N = n,
+                                     err_Euler_otwarty = err_otw, 
+                                     err_Euler_zamkniety = err_zam))
+}
+
+print(tabela) #widać brak zbieżności dla dużego kroku, a bardzo małego lambda
+```
+
+## lambda = -200
+
+```{r}
+lambda <- -200
+t0 <- 0
+T <- 2
+x0 <- 1
+x_exact <- function(t) cos(t)
+h_vec <- c(0.1, 0.05, 0.025, 0.01, 0.005, 0.001)
+tabela <- data.frame()
+
+for (h in h_vec) {
+  n <- round((T - t0) / h)
+  t_vec <- seq(t0, T, by = h)
+  
+  x_otw <- numeric(n + 1)
+  x_zam <- numeric(n + 1)
+  x_otw[1] <- x0
+  x_zam[1] <- x0
+  
+  for (k in 1:n) {
+    # Euler otwarty
+    f_k <- lambda * (x_otw[k] - cos(t_vec[k])) - sin(t_vec[k])
+    x_otw[k+1] <- x_otw[k] + h * f_k
+    # Euler zamkn, wzór
+    x_zam[k+1] <- ( x_zam[k] - h * lambda * cos(t_vec[k+1]) - h * sin(t_vec[k+1]) ) / (1 - h * lambda)
+  }
+  
+  err_otw <- max(abs(x_otw - x_exact(t_vec)))
+  err_zam <- max(abs(x_zam - x_exact(t_vec)))
+  tabela <- rbind(tabela, data.frame(h = h, 
+                                     N = n,
+                                     err_Euler_otwarty = err_otw, 
+                                     err_Euler_zamkniety = err_zam))
+}
+
+print(tabela)
+```
+
