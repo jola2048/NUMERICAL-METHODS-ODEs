@@ -1,5 +1,3 @@
-Wizualizacja i analiza stabilności absolutnej dla jawnego i niejawnego schematu Eulera (R + ggplot2). Projekt realizowany w ramach przedmiotu Metody Numeryczne dla Równań Różniczkowych Zwyczajnych.
-
 # Numerical Methods for Ordinary Differential Equations (ODEs)
 
 This repository contains numerical experiments and stability analyses for Ordinary Differential Equations, developed as part of university coursework.
@@ -15,3 +13,5 @@ The main focus of this script is the analysis of **Absolute Stability Regions** 
 ## Technologies
 * **Language:** R
 * **Libraries:** `ggplot2`
+
+Wizualizacja i analiza stabilności absolutnej dla jawnego i niejawnego schematu Eulera (R + ggplot2). Projekt realizowany w ramach przedmiotu Metody Numeryczne dla Równań Różniczkowych Zwyczajnych.
